@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مولّد QR الاحترافي</title>
+
+  <!-- خطوط عربية جميلة -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- مكتبة QR -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:'Cairo',sans-serif;
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top right,#2b5876 0%,transparent 30%),
+        radial-gradient(circle at bottom left,#4e4376 0%,transparent 35%),
+        linear-gradient(135deg,#0f172a,#111827,#1e293b);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      color:#fff;
+    }
+
+    .app{
+      width:100%;
+      max-width:720px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.15);
+      backdrop-filter:blur(18px);
+      border-radius:30px;
+      overflow:hidden;
+      box-shadow:0 20px 60px rgba(0,0,0,.4);
+    }
+
+    .header{
+      padding:35px 30px 20px;
+      text-align:center;
+      border-bottom:1px solid rgba(255,255,255,.1);
+    }
+
+    .header h1{
+      font-size:2.3rem;
+      font-weight:800;
+      background:linear-gradient(to left,#fff,#8be9fd);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:10px;
+    }
+
+    .header p{
+      color:#dbe7ff;
+      font-size:.95rem;
+      line-height:1.8;
+    }
+
+    .content{
+      padding:30px;
+    }
+
+    .label{
+      font-size:.9rem;
+      font-weight:700;
+      margin-bottom:10px;
+      display:block;
+      color:#fff;
+    }
+
+    textarea{
+      width:100%;
+      min-height:120px;
+      resize:vertical;
+      border:none;
+      outline:none;
+      border-radius:20px;
+      padding:18px;
+      font-size:1rem;
+      font-family:'Cairo',sans-serif;
+      background:rgba(255,255,255,.1);
+      color:white;
+      border:1px solid rgba(255,255,255,.15);
+      transition:.3s;
+    }
+
+    textarea::placeholder{
+      color:#d5d5d5;
+    }
+
+    textarea:focus{
+      border-color:#8be9fd;
+      box-shadow:0 0 0 4px rgba(139,233,253,.15);
+    }
+
+    .controls{
+      margin-top:20px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:15px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .size-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    select{
+      background:rgba(255,255,255,.12);
+      color:white;
+      border:1px solid rgba(255,255,255,.15);
+      padding:10px 15px;
+      border-radius:14px;
+      font-family:'Cairo',sans-serif;
+      outline:none;
+      cursor:pointer;
+    }
+
+    select option{
+      color:black;
+    }
+
+    .buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:12px 20px;
+      font-family:'Cairo',sans-serif;
+      font-weight:700;
+      transition:.25s;
+      font-size:.95rem;
+    }
+
+    .primary{
+      background:linear-gradient(135deg,#00c6ff,#0072ff);
+      color:white;
+      box-shadow:0 10px 25px rgba(0,114,255,.3);
+    }
+
+    .primary:hover{
+      transform:translateY(-2px);
+    }
+
+    .secondary{
+      background:rgba(255,255,255,.1);
+      color:white;
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .secondary:hover{
+      background:rgba(255,255,255,.18);
+    }
+
+    .qr-box{
+      margin-top:30px;
+      background:white;
+      border-radius:25px;
+      padding:30px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+
+    #qrcode{
+      background:white;
+      padding:15px;
+      border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,.15);
+    }
+
+    #qrcode img,
+    #qrcode canvas,
+    #qrcode table{
+      margin:auto;
+    }
+
+    .status{
+      margin-top:18px;
+      text-align:center;
+      color:#aed0ff;
+      font-size:.9rem;
+      font-weight:600;
+    }
+
+    .downloads{
+      margin-top:20px;
+      display:none;
+      gap:12px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+
+    .download-btn{
+      background:#eff6ff;
+      color:#2563eb;
+      border:1px solid #c7ddff;
+    }
+
+    .download-btn:hover{
+      background:#dbeafe;
+    }
+
+    .footer{
+      padding:18px;
+      text-align:center;
+      color:#dbe7ff;
+      border-top:1px solid rgba(255,255,255,.1);
+      font-size:.85rem;
+    }
+
+    @media(max-width:650px){
+      .controls{
+        flex-direction:column;
+        align-items:stretch;
+      }
+
+      .buttons{
+        width:100%;
+      }
+
+      .buttons button{
+        flex:1;
+      }
+
+      .header h1{
+        font-size:1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="header">
+    إنشاء رمز QR للروابط
+  </div>
+
+  <div class="content">
+
+    <!-- عنوان الرابط -->
+    <label for="title">
+      عنوان الرابط
+    </label>
+
+    <input
+      id="title"
+      type="text"
+      placeholder="مثال: موقعي الشخصي"
+    >
+
+    <!-- الرابط -->
+    <label for="text">
+      رابط الموقع
+    </label>
+
+    <input
+      id="text"
+      type="url"
+      placeholder="https://example.com"
+    >
+
+    <div class="controls">
+
+      <div class="size-box">
+
+        <span>حجم الكود:</span>
+
+        <select id="size">
+          <option value="140">صغير</option>
+          <option value="200" >متوسط</option>
+          <option value="360">كبير</option>
+          <option value="420" selected>كبير جداً</option>
+        </select>
+
+      </div>
+
+      <div class="buttons">
+
+        <button class="primary" id="generateBtn">
+          إنشاء QR
+        </button>
+
+        <button class="secondary" id="clearBtn">
+          مسح
+        </button>
+
+      </div>
+
+      <div class="status" id="status">
+        جاهز لإنشاء كود QR
+      </div>
+    </div>
+
+    <div class="qr-box">
+
+      <!-- عنوان يظهر للمستخدم -->
+      <div id="previewTitle" class="preview-title"></div>
+
+      <div id="qrcode"></div>
+
+
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+  const titleInput = document.getElementById('title');
+  const textInput = document.getElementById('text');
+
+  const sizeSelect = document.getElementById('size');
+
+  const qrContainer = document.getElementById('qrcode');
+
+  const statusText = document.getElementById('status');
+
+  const previewTitle = document.getElementById('previewTitle');
+
+  const generateBtn = document.getElementById('generateBtn');
+
+  const clearBtn = document.getElementById('clearBtn');
+
+  const downloads = document.getElementById('downloads');
+
+  const downloadPNG = document.getElementById('downloadPNG');
+
+  const downloadSVG = document.getElementById('downloadSVG');
+
+  let qr = null;
+
+  function isValidURL(url){
+
+    try{
+      new URL(url);
+      return true;
+    }catch{
+      return false;
+    }
+
+  }
+
+  function generateQR(){
+
+    const title = titleInput.value.trim();
+
+    const text = textInput.value.trim();
+
+    if(!text){
+
+      statusText.innerHTML = "يرجى إدخال الرابط";
+
+      return;
+    }
+
+    if(!isValidURL(text)){
+
+      statusText.innerHTML = "الرابط غير صحيح";
+
+      return;
+    }
+
+    qrContainer.innerHTML = "";
+
+    qr = new QRCode(qrContainer,{
+
+      text:text,
+
+      width:Number(sizeSelect.value),
+
+      height:Number(sizeSelect.value),
+
+      colorDark:"#000000",
+
+      colorLight:"#ffffff",
+
+      correctLevel:QRCode.CorrectLevel.H
+
+    });
+
+    previewTitle.innerHTML = title || text;
+
+    statusText.innerHTML = "تم إنشاء كود QR بنجاح";
+
+    downloads.style.display = "flex";
+  }
+
+  function clearQR(){
+
+    titleInput.value = "";
+
+    textInput.value = "";
+
+    qrContainer.innerHTML = "";
+
+    previewTitle.innerHTML = "";
+
+    downloads.style.display = "none";
+
+    statusText.innerHTML = "تم المسح";
+  }
+
+  function downloadCanvasPNG(){
+
+    const canvas = qrContainer.querySelector("canvas");
+
+    if(!canvas){
+
+      statusText.innerHTML = "قم بإنشاء كود أولاً";
+
+      return;
+    }
+
+    const link = document.createElement("a");
+
+    link.download = "qr-code.png";
+
+    link.href = canvas.toDataURL();
+
+    link.click();
+  }
+
+  function downloadAsSVG(){
+
+    const canvas = qrContainer.querySelector("canvas");
+
+    if(!canvas){
+
+      statusText.innerHTML = "قم بإنشاء كود أولاً";
+
+      return;
+    }
+
+    const imageData = canvas.toDataURL("image/png");
+
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}">
+        <image href="${imageData}" width="100%" height="100%" />
+      </svg>
+    `;
+
+    const blob = new Blob([svg], {
+
+      type:"image/svg+xml"
+
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "qr-code.svg";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+
+  generateBtn.addEventListener("click",generateQR);
+
+  clearBtn.addEventListener("click",clearQR);
+
+  downloadPNG.addEventListener("click",downloadCanvasPNG);
+
+  downloadSVG.addEventListener("click",downloadAsSVG);
+
+  textInput.addEventListener("keydown",(e)=>{
+
+    if((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+
+      generateQR();
+    }
+
+  });
+
+</script>
+
+<style>
+
+  .preview-title{
+
+    margin-bottom: 15px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    color: #111827;
+
+    text-align: center;
+  }
+
+  input{
+
+    width: 100%;
+
+    padding: 12px;
+
+    margin-bottom: 16px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+  }
+
+</style>
+
+</body>
+</html>
