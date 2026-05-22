@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    />
+    <title>المصروفات الشهرية</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --green: #1d9e75;
+        --green-dark: #0f6e56;
+        --green-deeper: #085041;
+        --green-light: #e1f5ee;
+        --green-border: #9fe1cb;
+        --red: #e24b4a;
+        --red-light: #fcebeb;
+        --red-dark: #a32d2d;
+        --bg: #f7f8fa;
+        --card: #ffffff;
+        --border: rgba(0, 0, 0, 0.08);
+        --text: #1a1a1a;
+        --text-muted: #6b7280;
+        --text-light: #9ca3af;
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+      body {
+        font-family: "Cairo", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        direction: rtl;
+      }
+      .app {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 16px 12px 32px;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .header p {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* Card */
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 0.5px solid var(--border);
+        padding: 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+
+      /* Quick Add */
+      .section-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .quick-btns {
+        display: flex;
+        gap: 6px;
+      }
+      .quick-btn {
+        flex: 1;
+        padding: 10px 2px;
+        background: var(--bg);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--text);
+        font-family: inherit;
+        transition: all 0.15s;
+        text-align: center;
+      }
+      .quick-btn:hover {
+        background: var(--green-light);
+        border-color: var(--green-border);
+        color: var(--green-dark);
+      }
+      .quick-btn:active {
+        transform: scale(0.95);
+      }
+
+      /* Categories */
+      .cat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .cat-btn {
+        padding: 10px 4px 8px;
+        background: var(--bg);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        font-family: inherit;
+        transition: all 0.15s;
+      }
+      .cat-btn:hover {
+        border-color: var(--green-border);
+      }
+      .cat-btn.selected {
+        background: var(--green-light);
+        border-color: var(--green);
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+      .cat-icon {
+        font-size: 22px;
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      /* Form */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .input-wrap {
+        position: relative;
+      }
+      .input-wrap input {
+        padding-right: 8px;
+        padding-left: 36px;
+        width: 100%;
+      }
+      .suffix {
+        position: absolute;
+        left: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 12px;
+        color: var(--text-muted);
+        pointer-events: none;
+        font-family: inherit;
+      }
+      input[type="number"],
+      input[type="date"] {
+        font-family: inherit;
+        font-size: 14px;
+        direction: rtl;
+        width: 100%;
+        height: 40px;
+        padding: 0 10px;
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--text);
+        transition: border-color 0.15s;
+      }
+      input:focus {
+        outline: none;
+        border-color: var(--green);
+        background: #fff;
+      }
+      textarea {
+        font-family: inherit;
+        font-size: 13px;
+        direction: rtl;
+        width: 100%;
+        resize: none;
+        height: 48px;
+        padding: 10px;
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg);
+        color: var(--text);
+        transition: border-color 0.15s;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: var(--green);
+        background: #fff;
+      }
+      .add-btn {
+        width: 100%;
+        padding: 12px;
+        background: var(--green);
+        border: none;
+        border-radius: var(--radius-sm);
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        margin-top: 8px;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .add-btn:hover {
+        background: var(--green-dark);
+      }
+      .add-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Total Card */
+      .total-card {
+        background: linear-gradient(135deg, #1d9e75 0%, #0f6e56 100%);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 10px;
+        color: white;
+      }
+      .total-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+      }
+      .total-label {
+        font-size: 13px;
+        opacity: 0.85;
+        margin-bottom: 4px;
+      }
+      .total-amount {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .total-currency {
+        font-size: 14px;
+        font-weight: 400;
+        opacity: 0.8;
+      }
+      .total-count {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-top: 4px;
+      }
+      .cat-totals {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .cat-total {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        padding: 8px 4px;
+        text-align: center;
+        backdrop-filter: blur(4px);
+      }
+      .ct-icon {
+        font-size: 18px;
+      }
+      .ct-name {
+        font-size: 10px;
+        opacity: 0.8;
+        margin: 2px 0;
+      }
+      .ct-amt {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      /* Filters */
+      .filter-tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .tab-btn {
+        padding: 6px 12px;
+        background: var(--card);
+        border: 0.5px solid var(--border);
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-family: inherit;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        border-color: var(--green-border);
+        color: var(--green-dark);
+      }
+      .tab-btn.active {
+        background: var(--green-light);
+        border-color: var(--green);
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+
+      /* Entry Cards */
+      .entry-card {
+        background: var(--card);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px 12px;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        transition: box-shadow 0.15s;
+      }
+      .entry-card:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .e-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .e-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .e-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px;
+      }
+      .e-cat {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .e-amt {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--green);
+        white-space: nowrap;
+      }
+      .e-note {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .e-date {
+        font-size: 11px;
+        color: var(--text-light);
+        margin-top: 2px;
+      }
+      .e-actions {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 15px;
+        transition: all 0.15s;
+      }
+      .icon-btn.edit:hover {
+        background: var(--green-light);
+        border-color: var(--green);
+        color: var(--green-dark);
+      }
+      .icon-btn.del:hover {
+        background: var(--red-light);
+        border-color: var(--red);
+        color: var(--red-dark);
+      }
+
+      .empty {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      .empty-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+        opacity: 0.4;
+      }
+
+      /* Loading */
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      .loading-dot {
+        display: inline-block;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: #1a1a1a;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: transform 0.3s;
+        z-index: 100;
+        white-space: nowrap;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* Modal */
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 50;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .overlay.show {
+        display: flex;
+      }
+      .modal {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 20px;
+        width: 100%;
+        max-width: 360px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      }
+      .modal-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .cancel-btn {
+        flex: 1;
+        padding: 10px;
+        background: var(--bg);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        cursor: pointer;
+        font-family: inherit;
+        color: var(--text);
+        font-weight: 500;
+      }
+      .cancel-btn:hover {
+        background: #eee;
+      }
+      .save-btn {
+        flex: 1;
+        padding: 10px;
+        background: var(--green);
+        border: none;
+        border-radius: var(--radius-sm);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .save-btn:hover {
+        background: var(--green-dark);
+      }
+
+      /* Confirm Dialog */
+      .confirm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 60;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .confirm-overlay.show {
+        display: flex;
+      }
+      .confirm-box {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 20px;
+        width: 100%;
+        max-width: 300px;
+        text-align: center;
+      }
+      .confirm-icon {
+        font-size: 36px;
+        margin-bottom: 10px;
+      }
+      .confirm-title {
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .confirm-msg {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+      }
+      .confirm-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .confirm-no {
+        flex: 1;
+        padding: 10px;
+        background: var(--bg);
+        border: 0.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        cursor: pointer;
+        font-family: inherit;
+        color: var(--text);
+        font-weight: 500;
+      }
+      .confirm-yes {
+        flex: 1;
+        padding: 10px;
+        background: var(--red);
+        border: none;
+        border-radius: var(--radius-sm);
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      /* Divider */
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 4px 0 12px;
+      }
+
+      @media (max-width: 360px) {
+        .app {
+          padding: 10px 8px 24px;
+        }
+        .cat-btn {
+          font-size: 10px;
+          padding: 8px 2px 6px;
+        }
+        .cat-icon {
+          font-size: 18px;
+        }
+        .quick-btn {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="header">
+        <h1>💰 المصروفات الشهرية</h1>
+        <p id="month-label"></p>
+      </div>
+
+      <!-- 1. إضافة سريعة -->
+      <div class="card">
+        <div class="section-label">⚡ إضافة سريعة</div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="quickAdd(1)">1+</button>
+          <button class="quick-btn" onclick="quickAdd(5)">5+</button>
+          <button class="quick-btn" onclick="quickAdd(10)">10+</button>
+          <button class="quick-btn" onclick="quickAdd(20)">20+</button>
+          <button class="quick-btn" onclick="quickAdd(0)">مسح</button>
+        </div>
+      </div>
+
+      <!-- 2. إضافة مصروف جديد -->
+      <div class="card">
+        <div class="section-label">➕ إضافة مصروف جديد</div>
+        <div class="cat-grid" id="cat-grid"></div>
+        <div class="form-row">
+          <div class="input-wrap">
+            <input
+              type="number"
+              id="amount-input"
+              placeholder="المبلغ"
+              min="0"
+              step="0.001"
+            />
+            <span class="suffix">ر.ع</span>
+          </div>
+          <input type="date" id="date-input" />
+        </div>
+        <textarea id="note-input" placeholder="ملاحظة (اختياري)..."></textarea>
+        <button class="add-btn" onclick="addEntry()">✚ إضافة المصروف</button>
+      </div>
+
+      <!-- 3. إجمالي -->
+      <div class="total-card">
+        <div class="total-top">
+          <div>
+            <div class="total-label">إجمالي المصروفات</div>
+            <div class="total-amount">
+              <span id="total-display">0.000</span>
+              <span class="total-currency">ر.ع</span>
+            </div>
+            <div class="total-count" id="entry-count">0 عملية</div>
+          </div>
+          <div style="font-size: 36px; opacity: 0.3">📊</div>
+        </div>
+        <div class="cat-totals" id="cat-totals"></div>
+      </div>
+
+      <!-- 4. القائمة -->
+      <div>
+        <div class="filter-tabs" id="filter-tabs"></div>
+        <div id="entries-list">
+          <div class="loading">
+            <span class="loading-dot">●</span> جاري التحميل...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="overlay" id="edit-overlay">
+      <div class="modal">
+        <div class="modal-title">✏️ تعديل المصروف</div>
+        <div
+          class="cat-grid"
+          id="edit-cat-grid"
+          style="margin-bottom: 10px"
+        ></div>
+        <div class="form-row" style="margin-bottom: 8px">
+          <div class="input-wrap">
+            <input
+              type="number"
+              id="edit-amount"
+              placeholder="المبلغ"
+              min="0"
+              step="0.001"
+            />
+            <span class="suffix">ر.ع</span>
+          </div>
+          <input type="date" id="edit-date" />
+        </div>
+        <textarea id="edit-note" placeholder="ملاحظة (اختياري)..."></textarea>
+        <div class="modal-actions">
+          <button class="cancel-btn" onclick="closeEdit()">إلغاء</button>
+          <button class="save-btn" onclick="saveEdit()">💾 حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Delete -->
+    <div class="confirm-overlay" id="confirm-overlay">
+      <div class="confirm-box">
+        <div class="confirm-icon">🗑️</div>
+        <div class="confirm-title">حذف المصروف</div>
+        <div class="confirm-msg">هل أنت متأكد من حذف هذا المصروف؟</div>
+        <div class="confirm-actions">
+          <button class="confirm-no" onclick="closeConfirm()">إلغاء</button>
+          <button class="confirm-yes" onclick="confirmDelete()">حذف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const CATS = [
+        { id: "fuel", name: "الوقود", icon: "⛽" },
+        { id: "fruits", name: "الفواكه", icon: "🍎" },
+        { id: "home", name: "المنزل", icon: "🏠" },
+        { id: "other", name: "أخرى", icon: "📦" },
+      ];
+      const STORAGE_KEY = "expenses_entries";
+
+      let entries = [];
+      let selectedCat = "fuel";
+      let filterCat = "all";
+      let editId = null;
+      let editCat = "fuel";
+      let deleteId = null;
+      let loaded = false;
+
+      // Month label
+      const now = new Date();
+      document.getElementById("month-label").textContent =
+        now.toLocaleDateString("ar-OM", { month: "long", year: "numeric" });
+
+      // Storage helpers
+      async function loadEntries() {
+        try {
+          const result = await window.storage.get(STORAGE_KEY);
+          entries = result ? JSON.parse(result.value) : [];
+        } catch (e) {
+          entries = [];
+        }
+        loaded = true;
+        renderAll();
+      }
+
+      async function saveEntries() {
+        try {
+          await window.storage.set(STORAGE_KEY, JSON.stringify(entries));
+        } catch (e) {
+          showToast("تعذر الحفظ");
+        }
+      }
+
+      function today() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function fmtDate(d) {
+        if (!d) return "";
+        const [y, m, day] = d.split("-");
+        return `${day}/${m}/${y}`;
+      }
+
+      // Toast
+      let toastTimer;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      // Render categories
+      function renderCatGrid(containerId, current, fnName) {
+        document.getElementById(containerId).innerHTML = CATS.map(
+          (c) =>
+            `<button class="cat-btn${current === c.id ? " selected" : ""}" onclick="${fnName}('${c.id}')">
+      <span class="cat-icon">${c.icon}</span>${c.name}
+    </button>`,
+        ).join("");
+      }
+      function selectCat(id) {
+        selectedCat = id;
+        renderCatGrid("cat-grid", selectedCat, "selectCat");
+      }
+      function selectEditCat(id) {
+        editCat = id;
+        renderCatGrid("edit-cat-grid", editCat, "selectEditCat");
+      }
+
+      function renderCatTotals() {
+        document.getElementById("cat-totals").innerHTML = CATS.map((c) => {
+          const amt = entries
+            .filter((e) => e.cat === c.id)
+            .reduce((s, e) => s + e.amount, 0);
+          return `<div class="cat-total">
+      <div class="ct-icon">${c.icon}</div>
+      <div class="ct-name">${c.name}</div>
+      <div class="ct-amt">${amt.toFixed(3)}</div>
+    </div>`;
+        }).join("");
+      }
+
+      function renderTabs() {
+        const all = [{ id: "all", name: "الكل", icon: "📋" }, ...CATS];
+        document.getElementById("filter-tabs").innerHTML = all
+          .map(
+            (c) =>
+              `<button class="tab-btn${filterCat === c.id ? " active" : ""}" onclick="setFilter('${c.id}')">${c.icon} ${c.name}</button>`,
+          )
+          .join("");
+      }
+
+      function setFilter(id) {
+        filterCat = id;
+        renderTabs();
+        renderEntries();
+      }
+
+      function renderEntries() {
+        const el = document.getElementById("entries-list");
+        const list =
+          filterCat === "all"
+            ? entries
+            : entries.filter((e) => e.cat === filterCat);
+        if (!loaded) {
+          el.innerHTML =
+            '<div class="loading"><span class="loading-dot">●</span> جاري التحميل...</div>';
+          return;
+        }
+        if (!list.length) {
+          el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div>لا توجد مصروفات بعد<br><small style="margin-top:4px;display:block;">ابدأ بإضافة مصروفك الأول</small></div>`;
+          return;
+        }
+        el.innerHTML = [...list]
+          .sort((a, b) => b.id - a.id)
+          .map((e) => {
+            const cat = CATS.find((c) => c.id === e.cat) || CATS[3];
+            return `<div class="entry-card">
+      <div class="e-icon">${cat.icon}</div>
+      <div class="e-info">
+        <div class="e-top">
+          <span class="e-cat">${cat.name}</span>
+          <span class="e-amt">${e.amount.toFixed(3)} ر.ع</span>
+        </div>
+        ${e.note ? `<div class="e-note">📝 ${e.note}</div>` : ""}
+        <div class="e-date">📅 ${fmtDate(e.date)}</div>
+      </div>
+      <div class="e-actions">
+        <button class="icon-btn edit" onclick="openEdit(${e.id})" title="تعديل">✏️</button>
+        <button class="icon-btn del" onclick="askDelete(${e.id})" title="حذف">🗑️</button>
+      </div>
+    </div>`;
+          })
+          .join("");
+      }
+
+      function renderAll() {
+        const total = entries.reduce((s, e) => s + e.amount, 0);
+        document.getElementById("total-display").textContent = total.toFixed(3);
+        document.getElementById("entry-count").textContent =
+          entries.length + " عملية";
+        renderCatTotals();
+        renderCatGrid("cat-grid", selectedCat, "selectCat");
+        renderTabs();
+        renderEntries();
+      }
+
+      // Quick add
+      function quickAdd(amt) {
+        const inp = document.getElementById("amount-input");
+        if (amt == 0) {
+          inp.value = 0;
+        } else {
+          inp.value = ((parseFloat(inp.value) || 0) + amt).toFixed(3);
+        }
+        inp.focus();
+      }
+
+      // Add entry
+      async function addEntry() {
+        const raw = document.getElementById("amount-input").value;
+        const amt = parseFloat(raw);
+        if (!raw || isNaN(amt) || amt <= 0) {
+          document.getElementById("amount-input").focus();
+          showToast("⚠️ أدخل مبلغاً صحيحاً");
+          return;
+        }
+        const entry = {
+          id: Date.now(),
+          cat: selectedCat,
+          amount: amt,
+          note: document.getElementById("note-input").value.trim(),
+          date: document.getElementById("date-input").value || today(),
+        };
+        entries.push(entry);
+        await saveEntries();
+        document.getElementById("amount-input").value = "";
+        document.getElementById("note-input").value = "";
+        showToast("✅ تمت الإضافة");
+        renderAll();
+      }
+
+      // Delete
+      function askDelete(id) {
+        deleteId = id;
+        document.getElementById("confirm-overlay").classList.add("show");
+      }
+      function closeConfirm() {
+        document.getElementById("confirm-overlay").classList.remove("show");
+        deleteId = null;
+      }
+      async function confirmDelete() {
+        entries = entries.filter((e) => e.id !== deleteId);
+        await saveEntries();
+        closeConfirm();
+        showToast("🗑️ تم الحذف");
+        renderAll();
+      }
+
+      // Edit
+      function openEdit(id) {
+        const e = entries.find((x) => x.id === id);
+        if (!e) return;
+        editId = id;
+        editCat = e.cat;
+        document.getElementById("edit-amount").value = e.amount;
+        document.getElementById("edit-date").value = e.date || today();
+        document.getElementById("edit-note").value = e.note || "";
+        renderCatGrid("edit-cat-grid", editCat, "selectEditCat");
+        document.getElementById("edit-overlay").classList.add("show");
+      }
+      function closeEdit() {
+        document.getElementById("edit-overlay").classList.remove("show");
+        editId = null;
+      }
+      async function saveEdit() {
+        const raw = document.getElementById("edit-amount").value;
+        const amt = parseFloat(raw);
+        if (!raw || isNaN(amt) || amt <= 0) {
+          showToast("⚠️ أدخل مبلغاً صحيحاً");
+          return;
+        }
+        const idx = entries.findIndex((e) => e.id === editId);
+        if (idx !== -1) {
+          entries[idx] = {
+            ...entries[idx],
+            cat: editCat,
+            amount: amt,
+            note: document.getElementById("edit-note").value.trim(),
+            date: document.getElementById("edit-date").value || today(),
+          };
+        }
+        await saveEntries();
+        closeEdit();
+        showToast("✅ تم التعديل");
+        renderAll();
+      }
+
+      // Close overlays on backdrop click
+      document
+        .getElementById("edit-overlay")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeEdit();
+        });
+      document
+        .getElementById("confirm-overlay")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeConfirm();
+        });
+
+      // Init
+      document.getElementById("date-input").value = today();
+      loadEntries();
+    </script>
+  </body>
+</html>
