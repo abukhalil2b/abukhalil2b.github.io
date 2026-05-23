@@ -749,20 +749,22 @@
         now.toLocaleDateString("ar-OM", { month: "long", year: "numeric" });
 
       // Storage helpers
-      async function loadEntries() {
+      // Storage helpers using localStorage
+      function loadEntries() {
         try {
-          const result = await window.storage.get(STORAGE_KEY);
-          entries = result ? JSON.parse(result.value) : [];
+          const saved = localStorage.getItem(STORAGE_KEY);
+          entries = saved ? JSON.parse(saved) : [];
         } catch (e) {
           entries = [];
         }
+
         loaded = true;
         renderAll();
       }
 
-      async function saveEntries() {
+      function saveEntries() {
         try {
-          await window.storage.set(STORAGE_KEY, JSON.stringify(entries));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         } catch (e) {
           showToast("تعذر الحفظ");
         }
@@ -895,7 +897,7 @@
       }
 
       // Add entry
-      async function addEntry() {
+      function addEntry() {
         const raw = document.getElementById("amount-input").value;
         const amt = parseFloat(raw);
         if (!raw || isNaN(amt) || amt <= 0) {
@@ -911,7 +913,7 @@
           date: document.getElementById("date-input").value || today(),
         };
         entries.push(entry);
-        await saveEntries();
+        saveEntries();
         document.getElementById("amount-input").value = "";
         document.getElementById("note-input").value = "";
         showToast("✅ تمت الإضافة");
@@ -927,9 +929,9 @@
         document.getElementById("confirm-overlay").classList.remove("show");
         deleteId = null;
       }
-      async function confirmDelete() {
+      function confirmDelete() {
         entries = entries.filter((e) => e.id !== deleteId);
-        await saveEntries();
+        saveEntries();
         closeConfirm();
         showToast("🗑️ تم الحذف");
         renderAll();
@@ -951,7 +953,7 @@
         document.getElementById("edit-overlay").classList.remove("show");
         editId = null;
       }
-      async function saveEdit() {
+      function saveEdit() {
         const raw = document.getElementById("edit-amount").value;
         const amt = parseFloat(raw);
         if (!raw || isNaN(amt) || amt <= 0) {
@@ -968,7 +970,7 @@
             date: document.getElementById("edit-date").value || today(),
           };
         }
-        await saveEntries();
+        saveEntries();
         closeEdit();
         showToast("✅ تم التعديل");
         renderAll();
