@@ -3,24 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>قرعة وشجرة مواجهات مسابقة المثقف الأول</title>
+    <title>قرعة مسابقة المثقف الأول — شجرة المواجهات</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0b1120;
-            --surface: #131c31;
-            --surface-2: #1c2842;
-            --border: rgba(255, 255, 255, 0.12);
-            --text: #f8fafc;
+            --bg: #f6f4ef;
+            --card: #ffffff;
+            --card-soft: #faf8f4;
+            --text: #14222e;
+            --muted: #64748b;
+            --border: #e5e0d5;
+            --accent: #0f4c5c;
+            --accent-hover: #0a3844;
+            --gold: #c68b1f;
+            --gold-bg: #fdf6e7;
+            --win-bg: #ecfdf5;
+            --win-border: #10b981;
+            --win-text: #065f46;
+            --line: #cbd5e1;
+            --line-active: #c68b1f;
+        }
+
+        body.dark {
+            --bg: #0c141d;
+            --card: #13202e;
+            --card-soft: #0f1a26;
+            --text: #f1f5f9;
             --muted: #94a3b8;
-            --gold: #f59e0b;
-            --gold-soft: rgba(245, 158, 11, 0.16);
-            --emerald: #10b981;
-            --emerald-soft: rgba(16, 185, 129, 0.18);
-            --indigo: #4f46e5;
-            --line: rgba(245, 158, 11, 0.45);
+            --border: #223548;
+            --accent: #e0a83b;
+            --accent-hover: #c99228;
+            --gold: #f5b942;
+            --gold-bg: rgba(245, 185, 66, 0.12);
+            --win-bg: rgba(16, 185, 129, 0.16);
+            --win-border: #10b981;
+            --win-text: #6ee7b7;
+            --line: #294057;
+            --line-active: #f5b942;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,414 +51,500 @@
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 20px;
+            transition: background 0.2s, color 0.2s;
         }
 
-        .container {
-            max-width: 1440px;
-            margin: 0 auto;
-        }
-
-        .topbar {
+        /* Minimal Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 20px;
-            padding: 18px 22px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--gold-bg);
+            border: 1px solid rgba(198, 139, 31, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
         }
 
         .brand h1 {
-            font-size: 1.6rem;
+            font-size: 1.15rem;
             font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .brand span {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        /* Clean Segmented Tabs */
+        .tabs {
+            display: inline-flex;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
             color: #fff;
         }
 
-        .brand p {
-            font-size: 0.85rem;
+        body.dark .tab-btn.active {
+            color: #0c141d;
+        }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            font-family: inherit;
+            background: var(--card-soft);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+
+        .icon-btn:hover { border-color: var(--gold); }
+
+        /* View 1: Calm Centered Setup */
+        .setup-wrap {
+            max-width: 680px;
+            margin: 36px auto;
+            padding: 0 20px 40px;
+        }
+
+        .setup-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .format-option {
+            border: 1.5px solid var(--border);
+            background: var(--card-soft);
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .format-option strong {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--text);
+        }
+
+        .format-option small {
+            display: block;
+            font-size: 0.75rem;
             color: var(--muted);
             margin-top: 2px;
         }
 
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .btn {
-            font-family: inherit;
-            border: none;
-            cursor: pointer;
-            border-radius: 12px;
-            padding: 10px 16px;
-            font-size: 0.88rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
-        }
-
-        .btn:hover { transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-
-        .btn-gold { background: var(--gold); color: #0b1120; }
-        .btn-indigo { background: var(--indigo); color: #fff; }
-        .btn-ghost { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
-        .btn-danger { background: #dc2626; color: #fff; }
-
-        .workspace {
-            display: grid;
-            grid-template-columns: 330px 1fr;
-            gap: 20px;
-            align-items: start;
-        }
-
-        .workspace.present-mode {
-            grid-template-columns: 1fr;
-        }
-
-        .workspace.present-mode .panel {
-            display: none;
-        }
-
-        .panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .panel label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: #e2e8f0;
-            margin-bottom: 6px;
-        }
-
-        .panel select,
-        .panel textarea {
-            width: 100%;
-            font-family: inherit;
-            background: var(--bg);
-            color: #fff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-        .panel select:focus,
-        .panel textarea:focus {
+        .format-option.selected {
             border-color: var(--gold);
+            background: var(--gold-bg);
         }
 
-        .panel textarea {
+        .names-box {
+            width: 100%;
             min-height: 240px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border);
+            background: var(--card-soft);
+            color: var(--text);
+            outline: none;
             resize: vertical;
-            line-height: 1.7;
         }
 
-        .counter {
+        .names-box:focus { border-color: var(--accent); }
+
+        .meta-row {
             display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-top: 6px;
-        }
-
-        .counter strong { color: var(--gold); }
-
-        .hint {
-            font-size: 0.78rem;
-            color: var(--muted);
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 12px;
-            padding: 10px 12px;
-            line-height: 1.6;
-        }
-
-        /* Bracket Tree Canvas */
-        .bracket-shell {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 24px;
-            overflow-x: auto;
-            min-height: 620px;
-        }
-
-        .bracket-header {
-            display: flex;
-            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .bracket-header h2 {
-            font-size: 1.25rem;
-            font-weight: 900;
-            color: var(--gold);
-        }
-
-        .bracket-header span {
+            margin-top: 8px;
             font-size: 0.82rem;
             color: var(--muted);
         }
 
-        .tree {
-            display: flex;
-            align-items: stretch;
-            gap: 36px;
-            min-width: 900px;
-        }
-
-        .stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 240px;
-        }
-
-        .stage-title {
-            text-align: center;
-            font-size: 0.95rem;
-            font-weight: 900;
-            color: var(--gold);
-            background: var(--gold-soft);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 12px;
-            padding: 8px 12px;
-            margin-bottom: 18px;
-        }
-
-        .matches-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around;
-            gap: 18px;
-        }
-
-        .match-card {
-            position: relative;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 12px;
-        }
-
-        .match-card.final-card {
-            border: 2px solid var(--gold);
-            background: #1a243d;
-        }
-
-        .match-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.76rem;
-            font-weight: 800;
-            color: var(--muted);
-            margin-bottom: 10px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .match-meta .week-tag {
-            color: #fbbf24;
-        }
-
-        .team-slot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            background: rgba(11, 17, 32, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            margin-bottom: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            font-weight: 700;
-            transition: border-color 0.15s, background 0.15s;
-        }
-
-        .team-slot:last-child { margin-bottom: 0; }
-
-        .team-slot:hover:not(.empty) {
-            border-color: var(--gold);
-            background: rgba(245, 158, 11, 0.1);
-        }
-
-        .team-slot.empty {
-            color: #475569;
-            cursor: default;
-            font-weight: 600;
-        }
-
-        .team-slot.qualified {
-            background: var(--emerald-soft);
-            border-color: var(--emerald);
-            color: #a7f3d0;
-        }
-
-        .team-slot .badge {
-            font-size: 0.72rem;
-            font-weight: 800;
-            padding: 2px 8px;
+        .pill {
+            padding: 3px 10px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--muted);
-            flex-shrink: 0;
+            background: var(--gold-bg);
+            color: var(--gold);
+            font-weight: 800;
         }
 
-        .team-slot.qualified .badge {
-            background: var(--emerald);
-            color: #052e16;
+        .primary-cta {
+            width: 100%;
+            font-family: inherit;
+            border: none;
+            border-radius: 16px;
+            padding: 15px 20px;
+            font-size: 1.05rem;
+            font-weight: 900;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
         }
 
-        /* Champion Box */
-        .champion-stage {
-            flex: 0.85;
-            min-width: 220px;
-        }
+        body.dark .primary-cta { color: #0c141d; }
+        .primary-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
-        .champion-card {
-            background: #1a243d;
-            border: 2px solid var(--gold);
-            border-radius: 20px;
-            padding: 26px 16px;
-            text-align: center;
+        .sub-actions {
             display: flex;
-            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
         }
 
-        .trophy { font-size: 3.2rem; line-height: 1; }
-
-        .champion-label {
-            font-size: 0.85rem;
-            font-weight: 800;
-            color: var(--gold);
+        .link-btn {
+            font-family: inherit;
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
         }
 
-        .champion-name {
-            font-size: 1.45rem;
+        .link-btn:hover { color: var(--text); }
+
+        /* View 2: Full-Width Clean SVG Bracket Tree */
+        .tree-wrap {
+            padding: 28px 24px 60px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .tree-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tree-toolbar h2 {
+            font-size: 1.25rem;
             font-weight: 900;
-            color: #fff;
-            min-height: 2rem;
         }
 
-        /* Connector Lines (RTL: left side of card connects to next stage on the left) */
-        .stage:not(:last-child) .match-card::after {
-            content: "";
+        .tree-toolbar p {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .tree-canvas-scroll {
+            overflow-x: auto;
+            padding-bottom: 12px;
+        }
+
+        .tree-canvas {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            gap: 64px;
+            min-width: 960px;
+            padding: 12px 4px;
+        }
+
+        svg.connectors {
             position: absolute;
-            left: -36px;
-            top: 50%;
-            width: 36px;
-            height: 2px;
-            background: var(--line);
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
         }
 
-        .shuffling .team-slot {
-            opacity: 0.65;
-            transform: scale(0.98);
+        .stage-col {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
         }
 
-        @media (max-width: 960px) {
-            .workspace { grid-template-columns: 1fr; }
+        .stage-heading {
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 18px;
+            letter-spacing: 0.01em;
+        }
+
+        .stage-matches {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 24px;
+        }
+
+        .match-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .match-box.is-final {
+            border: 2px solid var(--gold);
+        }
+
+        .match-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--muted);
+        }
+
+        .week-badge {
+            background: var(--gold-bg);
+            color: var(--gold);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .slot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            background: var(--card-soft);
+            border: 1px solid var(--border);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .slot:last-child { margin-bottom: 0; }
+        .slot:hover:not(.empty) { border-color: var(--gold); }
+        .slot.empty { color: var(--muted); opacity: 0.55; cursor: default; font-weight: 600; }
+
+        .slot.win {
+            background: var(--win-bg);
+            border-color: var(--win-border);
+            color: var(--win-text);
+        }
+
+        .slot-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .slot.win .slot-dot {
+            background: var(--win-border);
+            border-color: var(--win-border);
+            color: #fff;
+        }
+
+        /* Champion Node */
+        .champ-col {
+            flex: 0.75;
+            min-width: 210px;
+        }
+
+        .champ-box {
+            background: var(--card);
+            border: 2px solid var(--gold);
+            border-radius: 22px;
+            padding: 28px 18px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(198, 139, 31, 0.12);
+        }
+
+        .champ-icon { font-size: 2.8rem; margin-bottom: 8px; }
+        .champ-sub { font-size: 0.8rem; font-weight: 800; color: var(--gold); }
+        .champ-name { font-size: 1.35rem; font-weight: 900; margin-top: 6px; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 640px) {
+            .format-grid { grid-template-columns: 1fr; }
+            .header { padding: 12px 14px; }
         }
 
         @media print {
-            body { background: #fff; color: #000; padding: 0; }
-            .topbar, .panel { display: none !important; }
-            .bracket-shell { border: none; background: #fff; color: #000; padding: 10px; overflow: visible; }
-            .match-card, .champion-card { background: #f8fafc; border-color: #94a3b8; color: #000; }
-            .team-slot { background: #fff; color: #000; border-color: #cbd5e1; }
-            .team-slot.qualified { background: #d1fae5; color: #065f46; border-color: #10b981; }
-            .stage-title { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-            .champion-name { color: #000; }
+            body { background: #fff !important; color: #000 !important; }
+            .header, .setup-wrap, .tree-toolbar .header-tools { display: none !important; }
+            .tree-wrap { display: block !important; padding: 0; }
+            .tree-canvas-scroll { overflow: visible; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header class="topbar">
-            <div class="brand">
-                <h1>🏆 قرعة وشجرة مواجهات مسابقة المثقف الأول</h1>
-                <p>نظام المواجهات الرباعية (4 فرق في كل مواجهة) — تخطيط 4 أو 5 أسابيع</p>
+    <header class="header">
+        <div class="brand">
+            <div class="brand-mark">🏆</div>
+            <div>
+                <h1>قرعة مسابقة المثقف الأول</h1>
+                <span>شجرة المواجهات — حفظ تلقائي في المتصفح</span>
             </div>
+        </div>
 
-            <div class="actions">
-                <button class="btn btn-gold" onclick="runDraw(true)">🎲 إجراء القرعة العشوائية</button>
-                <button class="btn btn-indigo" onclick="togglePresentMode()" id="presentBtn">🖥️ وضع العرض</button>
-                <button class="btn btn-ghost" onclick="window.print()">🖨️ طباعة الشجرة</button>
-                <button class="btn btn-danger" onclick="resetAll()">↺ تصفير</button>
-            </div>
-        </header>
+        <div class="tabs">
+            <button class="tab-btn active" id="tabSetup" onclick="switchView('setup')">1. إعداد الفرق</button>
+            <button class="tab-btn" id="tabTree" onclick="switchView('tree')">2. شجرة المواجهات</button>
+        </div>
 
-        <div class="workspace" id="workspace">
-            <!-- Control Sidebar -->
-            <aside class="panel">
-                <div>
-                    <label for="formatSelect">نظام المسابقة وعدد الأسابيع</label>
-                    <select id="formatSelect" onchange="changeFormat()">
-                        <option value="5w16">5 أسابيع — 16 فريقاً (تأهل الأول والثاني → نصف نهائي → نهائي)</option>
-                        <option value="4w16">4 أسابيع + نهائي — 16 فريقاً (بطل كل أسبوع يتأهل للنهائي)</option>
-                        <option value="4w12">4 أسابيع — 12 فريقاً (3 أسابيع تصفيات + الأسبوع 4 النهائي)</option>
-                    </select>
-                </div>
+        <div class="header-tools">
+            <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙 داكن</button>
+            <button class="icon-btn" onclick="window.print()">🖨️ طباعة</button>
+        </div>
+    </header>
 
-                <div>
-                    <label for="namesInput">أسماء رؤساء الفرق (اسم في كل سطر)</label>
-                    <textarea id="namesInput" placeholder="اكتب أسماء رؤساء الفرق هنا...&#10;فريق 1&#10;فريق 2&#10;فريق 3" oninput="updateCounter()"></textarea>
-                    <div class="counter">
-                        <span>العدد المدخل: <strong id="enteredCount">0</strong></span>
-                        <span>المطلوب: <strong id="requiredCount">16</strong></span>
+    <!-- VIEW 1: SETUP -->
+    <main class="setup-wrap" id="setupView">
+        <div class="setup-card">
+            <div>
+                <span class="section-label">اختر نظام المسابقة</span>
+                <div class="format-grid" id="formatGrid">
+                    <div class="format-option" data-format="5w16" onclick="selectFormat('5w16')">
+                        <strong>5 أسابيع</strong>
+                        <small>16 فريقاً • مجموعات + نصف نهائي + نهائي</small>
+                    </div>
+                    <div class="format-option" data-format="4w16" onclick="selectFormat('4w16')">
+                        <strong>4 أسابيع + نهائي</strong>
+                        <small>16 فريقاً • بطل كل أسبوع للنهائي</small>
+                    </div>
+                    <div class="format-option" data-format="4w12" onclick="selectFormat('4w12')">
+                        <strong>4 أسابيع</strong>
+                        <small>12 فريقاً • 3 تصفيات + الأسبوع 4 نهائي</small>
                     </div>
                 </div>
+            </div>
 
-                <div style="display:flex; gap:8px;">
-                    <button class="btn btn-gold" style="flex:1; justify-content:center;" onclick="runDraw(true)">🎲 خلط وتوزيع</button>
-                    <button class="btn btn-ghost" onclick="fillDemoNames()">أسماء تجريبية</button>
+            <div>
+                <label class="section-label" for="namesInput">أسماء رؤساء الفرق (اسم في كل سطر)</label>
+                <textarea id="namesInput" class="names-box" placeholder="الصق أو اكتب أسماء رؤساء الفرق هنا..." oninput="onNamesChange()"></textarea>
+                <div class="meta-row">
+                    <span>المدخل: <strong id="enteredCount">0</strong> من <strong id="requiredCount">16</strong></span>
+                    <span class="pill" id="statusPill">جاهز للإدخال</span>
                 </div>
+            </div>
 
-                <div class="hint">
-                    <strong>طريقة الاستخدام:</strong><br>
-                    1. انسخ أسماء رؤساء الفرق من لوحة إدارة المسابقة والصقها هنا.<br>
-                    2. اضغط <strong>إجراء القرعة العشوائية</strong> لتوزيعهم على الأسابيع.<br>
-                    3. أثناء المسابقة، <strong>اضغط على اسم الفريق الفائز</strong> في أي مواجهة لينتقل تلقائياً إلى المرحلة التالية في الشجرة.
-                </div>
-            </aside>
+            <button class="primary-cta" onclick="drawAndShowTree()">🎲 إجراء القرعة العشوائية وعرض الشجرة</button>
 
-            <!-- Bracket Tree Area -->
-            <section class="bracket-shell" id="bracketShell">
-                <div class="bracket-header">
-                    <h2 id="bracketTitle">شجرة المواجهات — نظام 5 أسابيع (16 فريقاً)</h2>
-                    <span id="bracketSubtitle">اضغط على أي فريق لتأهيله للمرحلة التالية</span>
-                </div>
-
-                <div class="tree" id="treeContainer"></div>
-            </section>
+            <div class="sub-actions">
+                <button class="link-btn" onclick="fillDemo()">تعبئة أسماء تجريبية</button>
+                <button class="link-btn" onclick="clearDraw()">تصفير القرعة والنتائج</button>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <!-- VIEW 2: FULL TREE -->
+    <section class="tree-wrap hidden" id="treeView">
+        <div class="tree-toolbar">
+            <div>
+                <h2 id="treeTitle">شجرة المواجهات</h2>
+                <p>اضغط على اسم الفريق الفائز في أي مواجهة لتأهيله تلقائياً للمرحلة التالية</p>
+            </div>
+            <div class="header-tools">
+                <button class="icon-btn" onclick="reshuffleLive()">🎲 إعادة الخلط</button>
+                <button class="icon-btn" onclick="switchView('setup')">✏️ تعديل الأسماء</button>
+            </div>
+        </div>
+
+        <div class="tree-canvas-scroll">
+            <div class="tree-canvas" id="treeCanvas">
+                <svg class="connectors" id="connectorsSvg"></svg>
+            </div>
+        </div>
+    </section>
 
     <script>
         const FORMATS = {
@@ -446,8 +553,8 @@
                 required: 16,
                 stages: [
                     {
-                        title: 'الدور الأول (الأسبوع 1 و 2)',
-                        advanceCount: 2,
+                        title: 'الدور الأول',
+                        advance: 2,
                         matches: [
                             { id: 'r1m1', label: 'المجموعة أ', week: 'الأسبوع 1', size: 4 },
                             { id: 'r1m2', label: 'المجموعة ب', week: 'الأسبوع 1', size: 4 },
@@ -456,19 +563,19 @@
                         ]
                     },
                     {
-                        title: 'نصف النهائي (الأسبوع 3 و 4)',
-                        advanceCount: 2,
+                        title: 'نصف النهائي',
+                        advance: 2,
                         matches: [
                             { id: 'r2m1', label: 'نصف النهائي 1', week: 'الأسبوع 3', size: 4, from: ['r1m1', 'r1m2'] },
                             { id: 'r2m2', label: 'نصف النهائي 2', week: 'الأسبوع 4', size: 4, from: ['r1m3', 'r1m4'] }
                         ]
                     },
                     {
-                        title: 'النهائي (الأسبوع 5)',
-                        advanceCount: 1,
+                        title: 'النهائي',
+                        advance: 1,
                         isFinal: true,
                         matches: [
-                            { id: 'r3m1', label: 'المواجهة النهائية الكبرى', week: 'الأسبوع 5', size: 4, from: ['r2m1', 'r2m2'] }
+                            { id: 'r3m1', label: 'المواجهة النهائية', week: 'الأسبوع 5', size: 4, from: ['r2m1', 'r2m2'] }
                         ]
                     }
                 ]
@@ -478,8 +585,8 @@
                 required: 16,
                 stages: [
                     {
-                        title: 'دور التصفيات (4 أسابيع)',
-                        advanceCount: 1,
+                        title: 'دور التصفيات',
+                        advance: 1,
                         matches: [
                             { id: 'r1m1', label: 'المواجهة الأولى', week: 'الأسبوع 1', size: 4 },
                             { id: 'r1m2', label: 'المواجهة الثانية', week: 'الأسبوع 2', size: 4 },
@@ -488,11 +595,11 @@
                         ]
                     },
                     {
-                        title: 'المواجهة النهائية',
-                        advanceCount: 1,
+                        title: 'النهائي',
+                        advance: 1,
                         isFinal: true,
                         matches: [
-                            { id: 'r2m1', label: 'النهائي (أبطال الأسابيع الـ 4)', week: 'النهائي', size: 4, from: ['r1m1', 'r1m2', 'r1m3', 'r1m4'] }
+                            { id: 'r2m1', label: 'المواجهة النهائية', week: 'النهائي', size: 4, from: ['r1m1', 'r1m2', 'r1m3', 'r1m4'] }
                         ]
                     }
                 ]
@@ -502,8 +609,8 @@
                 required: 12,
                 stages: [
                     {
-                        title: 'دور التصفيات (الأسبوع 1 إلى 3)',
-                        advanceCount: 1,
+                        title: 'دور التصفيات',
+                        advance: 1,
                         matches: [
                             { id: 'r1m1', label: 'المواجهة الأولى', week: 'الأسبوع 1', size: 4 },
                             { id: 'r1m2', label: 'المواجهة الثانية', week: 'الأسبوع 2', size: 4 },
@@ -511,8 +618,8 @@
                         ]
                     },
                     {
-                        title: 'النهائي (الأسبوع 4)',
-                        advanceCount: 1,
+                        title: 'النهائي',
+                        advance: 1,
                         isFinal: true,
                         matches: [
                             { id: 'r2m1', label: 'المواجهة النهائية', week: 'الأسبوع 4', size: 3, from: ['r1m1', 'r1m2', 'r1m3'] }
@@ -522,65 +629,105 @@
             }
         };
 
-        const STORAGE_KEY = 'mothqaf_draw_state_v1';
-
+        const STORE_KEY = 'mothqaf_tree_v2';
         let state = {
             format: '5w16',
             rawNames: '',
-            firstRoundTeams: {}, // matchId -> [name, name, ...]
-            winners: {}          // matchId -> [name, ...]
+            firstRound: {},
+            winners: {},
+            dark: false,
+            view: 'setup'
         };
 
-        function loadState() {
+        function init() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    state = Object.assign(state, JSON.parse(saved));
-                }
+                const raw = localStorage.getItem(STORE_KEY);
+                if (raw) state = Object.assign(state, JSON.parse(raw));
             } catch (e) {}
-            document.getElementById('formatSelect').value = state.format;
+
+            if (state.dark) {
+                document.body.classList.add('dark');
+                document.getElementById('themeBtn').textContent = '☀️ فاتح';
+            }
             document.getElementById('namesInput').value = state.rawNames || '';
-            updateCounter();
-            renderTree();
+            highlightFormat();
+            updateCount();
+            switchView(Object.keys(state.firstRound).length ? state.view : 'setup');
+            window.addEventListener('resize', drawConnectors);
         }
 
-        function saveState() {
+        function save() {
             state.rawNames = document.getElementById('namesInput').value;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(STORE_KEY, JSON.stringify(state));
         }
 
-        function getEnteredNames() {
+        function toggleTheme() {
+            state.dark = !state.dark;
+            document.body.classList.toggle('dark', state.dark);
+            document.getElementById('themeBtn').textContent = state.dark ? '☀️ فاتح' : '🌙 داكن';
+            save();
+        }
+
+        function switchView(v) {
+            state.view = v;
+            document.getElementById('setupView').classList.toggle('hidden', v !== 'setup');
+            document.getElementById('treeView').classList.toggle('hidden', v !== 'tree');
+            document.getElementById('tabSetup').classList.toggle('active', v === 'setup');
+            document.getElementById('tabTree').classList.toggle('active', v === 'tree');
+            save();
+            if (v === 'tree') {
+                renderTree();
+            }
+        }
+
+        function highlightFormat() {
+            document.querySelectorAll('.format-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.format === state.format);
+            });
+        }
+
+        function selectFormat(f) {
+            state.format = f;
+            state.firstRound = {};
+            state.winners = {};
+            highlightFormat();
+            updateCount();
+            save();
+        }
+
+        function getNames() {
             return document.getElementById('namesInput').value
                 .split('\n')
-                .map(s => s.trim())
+                .map(x => x.trim())
                 .filter(Boolean);
         }
 
-        function updateCounter() {
-            const cfg = FORMATS[state.format];
-            document.getElementById('enteredCount').textContent = getEnteredNames().length;
-            document.getElementById('requiredCount').textContent = cfg.required;
-            saveState();
+        function onNamesChange() {
+            updateCount();
+            save();
         }
 
-        function changeFormat() {
-            state.format = document.getElementById('formatSelect').value;
-            state.firstRoundTeams = {};
-            state.winners = {};
-            updateCounter();
-            renderTree();
+        function updateCount() {
+            const count = getNames().length;
+            const req = FORMATS[state.format].required;
+            document.getElementById('enteredCount').textContent = count;
+            document.getElementById('requiredCount').textContent = req;
+            const pill = document.getElementById('statusPill');
+            if (count === 0) pill.textContent = 'أدخل الأسماء للبدء';
+            else if (count < req) pill.textContent = `متبقي ${req - count} اسم`;
+            else if (count === req) pill.textContent = '✓ مكتمل وجاهز للقرعة';
+            else pill.textContent = `زيادة ${count - req} (سيُؤخذ أول ${req})`;
         }
 
-        function fillDemoNames() {
-            const cfg = FORMATS[state.format];
+        function fillDemo() {
             const demo = [
                 'أحمد السيابي', 'سالم البلوشي', 'خالد المعمري', 'محمد الحارثي',
                 'علي الهنائي', 'يوسف الشكيلي', 'ناصر العبري', 'سعيد الرواحي',
                 'حمد الكندي', 'سلطان الغافري', 'عبدالله المقبالي', 'ماجد الخروصي',
                 'فهد العامري', 'عمر البوسعيدي', 'طارق الزدجالي', 'إبراهيم البيماني'
             ];
-            document.getElementById('namesInput').value = demo.slice(0, cfg.required).join('\n');
-            updateCounter();
+            document.getElementById('namesInput').value = demo.slice(0, FORMATS[state.format].required).join('\n');
+            onNamesChange();
         }
 
         function shuffle(arr) {
@@ -592,202 +739,212 @@
             return a;
         }
 
-        function assignFirstRound(names) {
+        function performDraw(names) {
             const cfg = FORMATS[state.format];
-            const matches = cfg.stages[0].matches;
+            const shuffled = shuffle(names).slice(0, cfg.required);
+            while (shuffled.length < cfg.required) shuffled.push('');
+
             const map = {};
-            matches.forEach(m => { map[m.id] = []; });
-
-            const padded = [...names];
-            while (padded.length < cfg.required) {
-                padded.push('');
-            }
-
-            let idx = 0;
-            matches.forEach(m => {
-                for (let k = 0; k < m.size; k++) {
-                    map[m.id].push(padded[idx++] || '');
-                }
+            let cursor = 0;
+            cfg.stages[0].matches.forEach(m => {
+                map[m.id] = [];
+                for (let k = 0; k < m.size; k++) map[m.id].push(shuffled[cursor++] || '');
             });
 
-            state.firstRoundTeams = map;
+            state.firstRound = map;
             state.winners = {};
+            save();
         }
 
-        function runDraw(animate) {
-            const names = getEnteredNames();
+        function drawAndShowTree() {
+            const names = getNames();
             if (names.length < 2) {
-                alert('يرجى كتابة أسماء رؤساء الفرق أولاً (أو اضغط "أسماء تجريبية").');
+                alert('يرجى إدخال أسماء رؤساء الفرق أولاً.');
                 return;
             }
-            const shell = document.getElementById('bracketShell');
-            if (!animate) {
-                assignFirstRound(shuffle(names));
-                saveState();
-                renderTree();
-                return;
-            }
+            performDraw(names);
+            switchView('tree');
+        }
 
-            shell.classList.add('shuffling');
-            let ticks = 0;
+        function reshuffleLive() {
+            const names = getNames();
+            if (names.length < 2) {
+                switchView('setup');
+                return;
+            }
+            let step = 0;
             const timer = setInterval(() => {
-                assignFirstRound(shuffle(names));
+                performDraw(names);
                 renderTree();
-                ticks++;
-                if (ticks >= 10) {
-                    clearInterval(timer);
-                    shell.classList.remove('shuffling');
-                    saveState();
-                }
-            }, 90);
+                step++;
+                if (step >= 8) clearInterval(timer);
+            }, 85);
         }
 
-        function getMatchTeams(stageIndex, match) {
-            if (stageIndex === 0) {
-                const arr = state.firstRoundTeams[match.id] || [];
-                const res = [];
-                for (let i = 0; i < match.size; i++) res.push(arr[i] || '');
-                return res;
-            }
+        function clearDraw() {
+            if (!confirm('هل تريد تصفير القرعة والنتائج؟')) return;
+            state.firstRound = {};
+            state.winners = {};
+            save();
+            renderTree();
+        }
 
-            const prevStage = FORMATS[state.format].stages[stageIndex - 1];
-            const adv = prevStage.advanceCount;
-            const res = [];
-            (match.from || []).forEach(prevMatchId => {
-                const prevWinners = state.winners[prevMatchId] || [];
-                for (let i = 0; i < adv; i++) {
-                    res.push(prevWinners[i] || '');
-                }
+        function getMatchTeams(sIdx, match) {
+            if (sIdx === 0) {
+                const arr = state.firstRound[match.id] || [];
+                return Array.from({ length: match.size }, (_, i) => arr[i] || '');
+            }
+            const prevAdv = FORMATS[state.format].stages[sIdx - 1].advance;
+            const list = [];
+            (match.from || []).forEach(pid => {
+                const w = state.winners[pid] || [];
+                for (let i = 0; i < prevAdv; i++) list.push(w[i] || '');
             });
-            while (res.length < match.size) res.push('');
-            return res;
+            while (list.length < match.size) list.push('');
+            return list;
         }
 
-        function toggleWinner(stageIndex, matchId, teamName) {
-            if (!teamName) return;
-            const stage = FORMATS[state.format].stages[stageIndex];
-            const maxWinners = stage.advanceCount;
-            const current = state.winners[matchId] ? [...state.winners[matchId]] : [];
-            const existsIdx = current.indexOf(teamName);
-
-            if (existsIdx >= 0) {
-                current.splice(existsIdx, 1);
-            } else {
-                if (current.length >= maxWinners) {
-                    current.shift();
-                }
-                current.push(teamName);
+        function toggleWin(sIdx, matchId, team) {
+            if (!team) return;
+            const max = FORMATS[state.format].stages[sIdx].advance;
+            const cur = state.winners[matchId] ? [...state.winners[matchId]] : [];
+            const idx = cur.indexOf(team);
+            if (idx >= 0) cur.splice(idx, 1);
+            else {
+                if (cur.length >= max) cur.shift();
+                cur.push(team);
             }
+            state.winners[matchId] = cur;
 
-            state.winners[matchId] = current;
-
-            // Clear downstream winners if their teams changed
             const stages = FORMATS[state.format].stages;
-            for (let s = stageIndex + 1; s < stages.length; s++) {
+            for (let s = sIdx + 1; s < stages.length; s++) {
                 stages[s].matches.forEach(m => {
-                    const validTeams = getMatchTeams(s, m).filter(Boolean);
-                    state.winners[m.id] = (state.winners[m.id] || []).filter(w => validTeams.includes(w));
+                    const valid = getMatchTeams(s, m).filter(Boolean);
+                    state.winners[m.id] = (state.winners[m.id] || []).filter(w => valid.includes(w));
                 });
             }
-
-            saveState();
+            save();
             renderTree();
         }
 
         function renderTree() {
             const cfg = FORMATS[state.format];
-            document.getElementById('bracketTitle').textContent = cfg.title;
-            const container = document.getElementById('treeContainer');
-            container.innerHTML = '';
+            document.getElementById('treeTitle').textContent = cfg.title;
+            const canvas = document.getElementById('treeCanvas');
+            canvas.innerHTML = '<svg class="connectors" id="connectorsSvg"></svg>';
 
             cfg.stages.forEach((stage, sIdx) => {
-                const stageEl = document.createElement('div');
-                stageEl.className = 'stage';
+                const col = document.createElement('div');
+                col.className = 'stage-col';
 
-                const titleEl = document.createElement('div');
-                titleEl.className = 'stage-title';
-                titleEl.textContent = stage.title;
-                stageEl.appendChild(titleEl);
+                const h = document.createElement('div');
+                h.className = 'stage-heading';
+                h.textContent = stage.title;
+                col.appendChild(h);
 
-                const colEl = document.createElement('div');
-                colEl.className = 'matches-col';
+                const wrap = document.createElement('div');
+                wrap.className = 'stage-matches';
 
-                stage.matches.forEach(match => {
-                    const card = document.createElement('div');
-                    card.className = 'match-card' + (stage.isFinal ? ' final-card' : '');
+                stage.matches.forEach(m => {
+                    const box = document.createElement('div');
+                    box.className = 'match-box' + (stage.isFinal ? ' is-final' : '');
+                    box.dataset.matchId = m.id;
 
-                    const meta = document.createElement('div');
-                    meta.className = 'match-meta';
-                    meta.innerHTML = `<span>${match.label}</span><span class="week-tag">${match.week} • يتأهل ${stage.advanceCount}</span>`;
-                    card.appendChild(meta);
+                    const top = document.createElement('div');
+                    top.className = 'match-top';
+                    top.innerHTML = `<span>${m.label}</span><span class="week-badge">${m.week}</span>`;
+                    box.appendChild(top);
 
-                    const teams = getMatchTeams(sIdx, match);
-                    const matchWinners = state.winners[match.id] || [];
+                    const teams = getMatchTeams(sIdx, m);
+                    const wins = state.winners[m.id] || [];
 
-                    teams.forEach((name, idx) => {
-                        const slot = document.createElement('div');
-                        const isQ = name && matchWinners.includes(name);
-                        slot.className = 'team-slot' + (!name ? ' empty' : '') + (isQ ? ' qualified' : '');
-
-                        const label = document.createElement('span');
-                        label.textContent = name || `مقعد ${idx + 1}`;
-
-                        const badge = document.createElement('span');
-                        badge.className = 'badge';
-                        badge.textContent = isQ ? (stage.isFinal ? '🏆 البطل' : '✓ متأهل') : (name ? 'تأهيل' : '—');
-
-                        slot.appendChild(label);
-                        slot.appendChild(badge);
-
-                        if (name) {
-                            slot.onclick = () => toggleWinner(sIdx, match.id, name);
-                        }
-                        card.appendChild(slot);
+                    teams.forEach((t, i) => {
+                        const row = document.createElement('div');
+                        const isW = t && wins.includes(t);
+                        row.className = 'slot' + (!t ? ' empty' : '') + (isW ? ' win' : '');
+                        row.innerHTML = `<span>${t || '—'}</span><span class="slot-dot">${isW ? '✓' : (i + 1)}</span>`;
+                        if (t) row.onclick = () => toggleWin(sIdx, m.id, t);
+                        box.appendChild(row);
                     });
 
-                    colEl.appendChild(card);
+                    wrap.appendChild(box);
                 });
 
-                stageEl.appendChild(colEl);
-                container.appendChild(stageEl);
+                col.appendChild(wrap);
+                canvas.appendChild(col);
             });
 
             // Champion Column
             const finalStage = cfg.stages[cfg.stages.length - 1];
-            const finalMatchId = finalStage.matches[0].id;
-            const champName = (state.winners[finalMatchId] || [])[0] || 'بانتظار التتويج';
+            const finalId = finalStage.matches[0].id;
+            const champ = (state.winners[finalId] || [])[0] || '—';
 
-            const champStage = document.createElement('div');
-            champStage.className = 'stage champion-stage';
-            champStage.innerHTML = `
-                <div class="stage-title">البطل</div>
-                <div class="matches-col">
-                    <div class="champion-card">
-                        <div class="trophy">🏆</div>
-                        <div class="champion-label">المثقف الأول</div>
-                        <div class="champion-name">${champName}</div>
+            const cCol = document.createElement('div');
+            cCol.className = 'stage-col champ-col';
+            cCol.innerHTML = `
+                <div class="stage-heading">التتويج</div>
+                <div class="stage-matches">
+                    <div class="champ-box" data-match-id="champion">
+                        <div class="champ-icon">🏆</div>
+                        <div class="champ-sub">المثقف الأول</div>
+                        <div class="champ-name">${champ}</div>
                     </div>
                 </div>
             `;
-            container.appendChild(champStage);
+            canvas.appendChild(cCol);
+
+            requestAnimationFrame(drawConnectors);
         }
 
-        function togglePresentMode() {
-            const ws = document.getElementById('workspace');
-            const btn = document.getElementById('presentBtn');
-            const isPresent = ws.classList.toggle('present-mode');
-            btn.textContent = isPresent ? '✏️ إظهار الإعدادات' : '🖥️ وضع العرض';
+        function drawConnectors() {
+            const canvas = document.getElementById('treeCanvas');
+            const svg = document.getElementById('connectorsSvg');
+            if (!canvas || !svg) return;
+
+            const cRect = canvas.getBoundingClientRect();
+            svg.setAttribute('viewBox', `0 0 ${canvas.scrollWidth} ${canvas.scrollHeight}`);
+            svg.innerHTML = '';
+
+            const cfg = FORMATS[state.format];
+            const pairs = [];
+
+            cfg.stages.forEach((stage, sIdx) => {
+                if (sIdx > 0) {
+                    stage.matches.forEach(m => {
+                        (m.from || []).forEach(srcId => pairs.push([srcId, m.id]));
+                    });
+                }
+            });
+
+            const finalId = cfg.stages[cfg.stages.length - 1].matches[0].id;
+            pairs.push([finalId, 'champion']);
+
+            pairs.forEach(([fromId, toId]) => {
+                const fromEl = canvas.querySelector(`[data-match-id="${fromId}"]`);
+                const toEl = canvas.querySelector(`[data-match-id="${toId}"]`);
+                if (!fromEl || !toEl) return;
+
+                const f = fromEl.getBoundingClientRect();
+                const t = toEl.getBoundingClientRect();
+
+                // RTL: source is on the right, target is on the left
+                const x1 = (f.left - cRect.left) + canvas.scrollLeft;
+                const y1 = (f.top - cRect.top) + f.height / 2;
+                const x2 = (t.right - cRect.left) + canvas.scrollLeft;
+                const y2 = (t.top - cRect.top) + t.height / 2;
+                const midX = (x1 + x2) / 2;
+
+                const hasWin = (state.winners[fromId] || []).length > 0;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', hasWin ? 'var(--line-active)' : 'var(--line)');
+                path.setAttribute('stroke-width', hasWin ? '2.5' : '2');
+                svg.appendChild(path);
+            });
         }
 
-        function resetAll() {
-            if (!confirm('هل تريد تصفير القرعة والنتائج الحالية؟')) return;
-            state.firstRoundTeams = {};
-            state.winners = {};
-            saveState();
-            renderTree();
-        }
-
-        loadState();
+        init();
     </script>
 </body>
 </html>
