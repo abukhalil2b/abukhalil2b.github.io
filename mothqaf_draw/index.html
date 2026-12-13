@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قرعة وشجرة مواجهات مسابقة المثقف الأول</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #131c31;
+            --surface-2: #1c2842;
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --gold: #f59e0b;
+            --gold-soft: rgba(245, 158, 11, 0.16);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.18);
+            --indigo: #4f46e5;
+            --line: rgba(245, 158, 11, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Cairo", system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 18px 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .brand h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-gold { background: var(--gold); color: #0b1120; }
+        .btn-indigo { background: var(--indigo); color: #fff; }
+        .btn-ghost { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+        .btn-danger { background: #dc2626; color: #fff; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 330px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .workspace.present-mode {
+            grid-template-columns: 1fr;
+        }
+
+        .workspace.present-mode .panel {
+            display: none;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .panel select,
+        .panel textarea {
+            width: 100%;
+            font-family: inherit;
+            background: var(--bg);
+            color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .panel select:focus,
+        .panel textarea:focus {
+            border-color: var(--gold);
+        }
+
+        .panel textarea {
+            min-height: 240px;
+            resize: vertical;
+            line-height: 1.7;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .counter strong { color: var(--gold); }
+
+        .hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            padding: 10px 12px;
+            line-height: 1.6;
+        }
+
+        /* Bracket Tree Canvas */
+        .bracket-shell {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 24px;
+            overflow-x: auto;
+            min-height: 620px;
+        }
+
+        .bracket-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bracket-header h2 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        .bracket-header span {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .tree {
+            display: flex;
+            align-items: stretch;
+            gap: 36px;
+            min-width: 900px;
+        }
+
+        .stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 240px;
+        }
+
+        .stage-title {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--gold);
+            background: var(--gold-soft);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 18px;
+        }
+
+        .matches-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 18px;
+        }
+
+        .match-card {
+            position: relative;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+        }
+
+        .match-card.final-card {
+            border: 2px solid var(--gold);
+            background: #1a243d;
+        }
+
+        .match-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .match-meta .week-tag {
+            color: #fbbf24;
+        }
+
+        .team-slot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(11, 17, 32, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .team-slot:last-child { margin-bottom: 0; }
+
+        .team-slot:hover:not(.empty) {
+            border-color: var(--gold);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .team-slot.empty {
+            color: #475569;
+            cursor: default;
+            font-weight: 600;
+        }
+
+        .team-slot.qualified {
+            background: var(--emerald-soft);
+            border-color: var(--emerald);
+            color: #a7f3d0;
+        }
+
+        .team-slot .badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .team-slot.qualified .badge {
+            background: var(--emerald);
+            color: #052e16;
+        }
+
+        /* Champion Box */
+        .champion-stage {
+            flex: 0.85;
+            min-width: 220px;
+        }
+
+        .champion-card {
+            background: #1a243d;
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 26px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .trophy { font-size: 3.2rem; line-height: 1; }
+
+        .champion-label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .champion-name {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #fff;
+            min-height: 2rem;
+        }
+
+        /* Connector Lines (RTL: left side of card connects to next stage on the left) */
+        .stage:not(:last-child) .match-card::after {
+            content: "";
+            position: absolute;
+            left: -36px;
+            top: 50%;
+            width: 36px;
+            height: 2px;
+            background: var(--line);
+        }
+
+        .shuffling .team-slot {
+            opacity: 0.65;
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 960px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            body { background: #fff; color: #000; padding: 0; }
+            .topbar, .panel { display: none !important; }
+            .bracket-shell { border: none; background: #fff; color: #000; padding: 10px; overflow: visible; }
+            .match-card, .champion-card { background: #f8fafc; border-color: #94a3b8; color: #000; }
+            .team-slot { background: #fff; color: #000; border-color: #cbd5e1; }
+            .team-slot.qualified { background: #d1fae5; color: #065f46; border-color: #10b981; }
+            .stage-title { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+            .champion-name { color: #000; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="topbar">
+            <div class="brand">
+                <h1>🏆 قرعة وشجرة مواجهات مسابقة المثقف الأول</h1>
+                <p>نظام المواجهات الرباعية (4 فرق في كل مواجهة) — تخطيط 4 أو 5 أسابيع</p>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-gold" onclick="runDraw(true)">🎲 إجراء القرعة العشوائية</button>
+                <button class="btn btn-indigo" onclick="togglePresentMode()" id="presentBtn">🖥️ وضع العرض</button>
+                <button class="btn btn-ghost" onclick="window.print()">🖨️ طباعة الشجرة</button>
+                <button class="btn btn-danger" onclick="resetAll()">↺ تصفير</button>
+            </div>
+        </header>
+
+        <div class="workspace" id="workspace">
+            <!-- Control Sidebar -->
+            <aside class="panel">
+                <div>
+                    <label for="formatSelect">نظام المسابقة وعدد الأسابيع</label>
+                    <select id="formatSelect" onchange="changeFormat()">
+                        <option value="5w16">5 أسابيع — 16 فريقاً (تأهل الأول والثاني → نصف نهائي → نهائي)</option>
+                        <option value="4w16">4 أسابيع + نهائي — 16 فريقاً (بطل كل أسبوع يتأهل للنهائي)</option>
+                        <option value="4w12">4 أسابيع — 12 فريقاً (3 أسابيع تصفيات + الأسبوع 4 النهائي)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="namesInput">أسماء رؤساء الفرق (اسم في كل سطر)</label>
+                    <textarea id="namesInput" placeholder="اكتب أسماء رؤساء الفرق هنا...&#10;فريق 1&#10;فريق 2&#10;فريق 3" oninput="updateCounter()"></textarea>
+                    <div class="counter">
+                        <span>العدد المدخل: <strong id="enteredCount">0</strong></span>
+                        <span>المطلوب: <strong id="requiredCount">16</strong></span>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-gold" style="flex:1; justify-content:center;" onclick="runDraw(true)">🎲 خلط وتوزيع</button>
+                    <button class="btn btn-ghost" onclick="fillDemoNames()">أسماء تجريبية</button>
+                </div>
+
+                <div class="hint">
+                    <strong>طريقة الاستخدام:</strong><br>
+                    1. انسخ أسماء رؤساء الفرق من لوحة إدارة المسابقة والصقها هنا.<br>
+                    2. اضغط <strong>إجراء القرعة العشوائية</strong> لتوزيعهم على الأسابيع.<br>
+                    3. أثناء المسابقة، <strong>اضغط على اسم الفريق الفائز</strong> في أي مواجهة لينتقل تلقائياً إلى المرحلة التالية في الشجرة.
+                </div>
+            </aside>
+
+            <!-- Bracket Tree Area -->
+            <section class="bracket-shell" id="bracketShell">
+                <div class="bracket-header">
+                    <h2 id="bracketTitle">شجرة المواجهات — نظام 5 أسابيع (16 فريقاً)</h2>
+                    <span id="bracketSubtitle">اضغط على أي فريق لتأهيله للمرحلة التالية</span>
+                </div>
+
+                <div class="tree" id="treeContainer"></div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const FORMATS = {
+            '5w16': {
+                title: 'شجرة المواجهات — نظام 5 أسابيع (16 فريقاً)',
+                required: 16,
+                stages: [
+                    {
+                        title: 'الدور الأول (الأسبوع 1 و 2)',
+                        advanceCount: 2,
+                        matches: [
+                            { id: 'r1m1', label: 'المجموعة أ', week: 'الأسبوع 1', size: 4 },
+                            { id: 'r1m2', label: 'المجموعة ب', week: 'الأسبوع 1', size: 4 },
+                            { id: 'r1m3', label: 'المجموعة ج', week: 'الأسبوع 2', size: 4 },
+                            { id: 'r1m4', label: 'المجموعة د', week: 'الأسبوع 2', size: 4 }
+                        ]
+                    },
+                    {
+                        title: 'نصف النهائي (الأسبوع 3 و 4)',
+                        advanceCount: 2,
+                        matches: [
+                            { id: 'r2m1', label: 'نصف النهائي 1', week: 'الأسبوع 3', size: 4, from: ['r1m1', 'r1m2'] },
+                            { id: 'r2m2', label: 'نصف النهائي 2', week: 'الأسبوع 4', size: 4, from: ['r1m3', 'r1m4'] }
+                        ]
+                    },
+                    {
+                        title: 'النهائي (الأسبوع 5)',
+                        advanceCount: 1,
+                        isFinal: true,
+                        matches: [
+                            { id: 'r3m1', label: 'المواجهة النهائية الكبرى', week: 'الأسبوع 5', size: 4, from: ['r2m1', 'r2m2'] }
+                        ]
+                    }
+                ]
+            },
+            '4w16': {
+                title: 'شجرة المواجهات — 4 أسابيع تصفيات + النهائي (16 فريقاً)',
+                required: 16,
+                stages: [
+                    {
+                        title: 'دور التصفيات (4 أسابيع)',
+                        advanceCount: 1,
+                        matches: [
+                            { id: 'r1m1', label: 'المواجهة الأولى', week: 'الأسبوع 1', size: 4 },
+                            { id: 'r1m2', label: 'المواجهة الثانية', week: 'الأسبوع 2', size: 4 },
+                            { id: 'r1m3', label: 'المواجهة الثالثة', week: 'الأسبوع 3', size: 4 },
+                            { id: 'r1m4', label: 'المواجهة الرابعة', week: 'الأسبوع 4', size: 4 }
+                        ]
+                    },
+                    {
+                        title: 'المواجهة النهائية',
+                        advanceCount: 1,
+                        isFinal: true,
+                        matches: [
+                            { id: 'r2m1', label: 'النهائي (أبطال الأسابيع الـ 4)', week: 'النهائي', size: 4, from: ['r1m1', 'r1m2', 'r1m3', 'r1m4'] }
+                        ]
+                    }
+                ]
+            },
+            '4w12': {
+                title: 'شجرة المواجهات — نظام 4 أسابيع (12 فريقاً)',
+                required: 12,
+                stages: [
+                    {
+                        title: 'دور التصفيات (الأسبوع 1 إلى 3)',
+                        advanceCount: 1,
+                        matches: [
+                            { id: 'r1m1', label: 'المواجهة الأولى', week: 'الأسبوع 1', size: 4 },
+                            { id: 'r1m2', label: 'المواجهة الثانية', week: 'الأسبوع 2', size: 4 },
+                            { id: 'r1m3', label: 'المواجهة الثالثة', week: 'الأسبوع 3', size: 4 }
+                        ]
+                    },
+                    {
+                        title: 'النهائي (الأسبوع 4)',
+                        advanceCount: 1,
+                        isFinal: true,
+                        matches: [
+                            { id: 'r2m1', label: 'المواجهة النهائية', week: 'الأسبوع 4', size: 3, from: ['r1m1', 'r1m2', 'r1m3'] }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const STORAGE_KEY = 'mothqaf_draw_state_v1';
+
+        let state = {
+            format: '5w16',
+            rawNames: '',
+            firstRoundTeams: {}, // matchId -> [name, name, ...]
+            winners: {}          // matchId -> [name, ...]
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = Object.assign(state, JSON.parse(saved));
+                }
+            } catch (e) {}
+            document.getElementById('formatSelect').value = state.format;
+            document.getElementById('namesInput').value = state.rawNames || '';
+            updateCounter();
+            renderTree();
+        }
+
+        function saveState() {
+            state.rawNames = document.getElementById('namesInput').value;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function getEnteredNames() {
+            return document.getElementById('namesInput').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+
+        function updateCounter() {
+            const cfg = FORMATS[state.format];
+            document.getElementById('enteredCount').textContent = getEnteredNames().length;
+            document.getElementById('requiredCount').textContent = cfg.required;
+            saveState();
+        }
+
+        function changeFormat() {
+            state.format = document.getElementById('formatSelect').value;
+            state.firstRoundTeams = {};
+            state.winners = {};
+            updateCounter();
+            renderTree();
+        }
+
+        function fillDemoNames() {
+            const cfg = FORMATS[state.format];
+            const demo = [
+                'أحمد السيابي', 'سالم البلوشي', 'خالد المعمري', 'محمد الحارثي',
+                'علي الهنائي', 'يوسف الشكيلي', 'ناصر العبري', 'سعيد الرواحي',
+                'حمد الكندي', 'سلطان الغافري', 'عبدالله المقبالي', 'ماجد الخروصي',
+                'فهد العامري', 'عمر البوسعيدي', 'طارق الزدجالي', 'إبراهيم البيماني'
+            ];
+            document.getElementById('namesInput').value = demo.slice(0, cfg.required).join('\n');
+            updateCounter();
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function assignFirstRound(names) {
+            const cfg = FORMATS[state.format];
+            const matches = cfg.stages[0].matches;
+            const map = {};
+            matches.forEach(m => { map[m.id] = []; });
+
+            const padded = [...names];
+            while (padded.length < cfg.required) {
+                padded.push('');
+            }
+
+            let idx = 0;
+            matches.forEach(m => {
+                for (let k = 0; k < m.size; k++) {
+                    map[m.id].push(padded[idx++] || '');
+                }
+            });
+
+            state.firstRoundTeams = map;
+            state.winners = {};
+        }
+
+        function runDraw(animate) {
+            const names = getEnteredNames();
+            if (names.length < 2) {
+                alert('يرجى كتابة أسماء رؤساء الفرق أولاً (أو اضغط "أسماء تجريبية").');
+                return;
+            }
+            const shell = document.getElementById('bracketShell');
+            if (!animate) {
+                assignFirstRound(shuffle(names));
+                saveState();
+                renderTree();
+                return;
+            }
+
+            shell.classList.add('shuffling');
+            let ticks = 0;
+            const timer = setInterval(() => {
+                assignFirstRound(shuffle(names));
+                renderTree();
+                ticks++;
+                if (ticks >= 10) {
+                    clearInterval(timer);
+                    shell.classList.remove('shuffling');
+                    saveState();
+                }
+            }, 90);
+        }
+
+        function getMatchTeams(stageIndex, match) {
+            if (stageIndex === 0) {
+                const arr = state.firstRoundTeams[match.id] || [];
+                const res = [];
+                for (let i = 0; i < match.size; i++) res.push(arr[i] || '');
+                return res;
+            }
+
+            const prevStage = FORMATS[state.format].stages[stageIndex - 1];
+            const adv = prevStage.advanceCount;
+            const res = [];
+            (match.from || []).forEach(prevMatchId => {
+                const prevWinners = state.winners[prevMatchId] || [];
+                for (let i = 0; i < adv; i++) {
+                    res.push(prevWinners[i] || '');
+                }
+            });
+            while (res.length < match.size) res.push('');
+            return res;
+        }
+
+        function toggleWinner(stageIndex, matchId, teamName) {
+            if (!teamName) return;
+            const stage = FORMATS[state.format].stages[stageIndex];
+            const maxWinners = stage.advanceCount;
+            const current = state.winners[matchId] ? [...state.winners[matchId]] : [];
+            const existsIdx = current.indexOf(teamName);
+
+            if (existsIdx >= 0) {
+                current.splice(existsIdx, 1);
+            } else {
+                if (current.length >= maxWinners) {
+                    current.shift();
+                }
+                current.push(teamName);
+            }
+
+            state.winners[matchId] = current;
+
+            // Clear downstream winners if their teams changed
+            const stages = FORMATS[state.format].stages;
+            for (let s = stageIndex + 1; s < stages.length; s++) {
+                stages[s].matches.forEach(m => {
+                    const validTeams = getMatchTeams(s, m).filter(Boolean);
+                    state.winners[m.id] = (state.winners[m.id] || []).filter(w => validTeams.includes(w));
+                });
+            }
+
+            saveState();
+            renderTree();
+        }
+
+        function renderTree() {
+            const cfg = FORMATS[state.format];
+            document.getElementById('bracketTitle').textContent = cfg.title;
+            const container = document.getElementById('treeContainer');
+            container.innerHTML = '';
+
+            cfg.stages.forEach((stage, sIdx) => {
+                const stageEl = document.createElement('div');
+                stageEl.className = 'stage';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'stage-title';
+                titleEl.textContent = stage.title;
+                stageEl.appendChild(titleEl);
+
+                const colEl = document.createElement('div');
+                colEl.className = 'matches-col';
+
+                stage.matches.forEach(match => {
+                    const card = document.createElement('div');
+                    card.className = 'match-card' + (stage.isFinal ? ' final-card' : '');
+
+                    const meta = document.createElement('div');
+                    meta.className = 'match-meta';
+                    meta.innerHTML = `<span>${match.label}</span><span class="week-tag">${match.week} • يتأهل ${stage.advanceCount}</span>`;
+                    card.appendChild(meta);
+
+                    const teams = getMatchTeams(sIdx, match);
+                    const matchWinners = state.winners[match.id] || [];
+
+                    teams.forEach((name, idx) => {
+                        const slot = document.createElement('div');
+                        const isQ = name && matchWinners.includes(name);
+                        slot.className = 'team-slot' + (!name ? ' empty' : '') + (isQ ? ' qualified' : '');
+
+                        const label = document.createElement('span');
+                        label.textContent = name || `مقعد ${idx + 1}`;
+
+                        const badge = document.createElement('span');
+                        badge.className = 'badge';
+                        badge.textContent = isQ ? (stage.isFinal ? '🏆 البطل' : '✓ متأهل') : (name ? 'تأهيل' : '—');
+
+                        slot.appendChild(label);
+                        slot.appendChild(badge);
+
+                        if (name) {
+                            slot.onclick = () => toggleWinner(sIdx, match.id, name);
+                        }
+                        card.appendChild(slot);
+                    });
+
+                    colEl.appendChild(card);
+                });
+
+                stageEl.appendChild(colEl);
+                container.appendChild(stageEl);
+            });
+
+            // Champion Column
+            const finalStage = cfg.stages[cfg.stages.length - 1];
+            const finalMatchId = finalStage.matches[0].id;
+            const champName = (state.winners[finalMatchId] || [])[0] || 'بانتظار التتويج';
+
+            const champStage = document.createElement('div');
+            champStage.className = 'stage champion-stage';
+            champStage.innerHTML = `
+                <div class="stage-title">البطل</div>
+                <div class="matches-col">
+                    <div class="champion-card">
+                        <div class="trophy">🏆</div>
+                        <div class="champion-label">المثقف الأول</div>
+                        <div class="champion-name">${champName}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(champStage);
+        }
+
+        function togglePresentMode() {
+            const ws = document.getElementById('workspace');
+            const btn = document.getElementById('presentBtn');
+            const isPresent = ws.classList.toggle('present-mode');
+            btn.textContent = isPresent ? '✏️ إظهار الإعدادات' : '🖥️ وضع العرض';
+        }
+
+        function resetAll() {
+            if (!confirm('هل تريد تصفير القرعة والنتائج الحالية؟')) return;
+            state.firstRoundTeams = {};
+            state.winners = {};
+            saveState();
+            renderTree();
+        }
+
+        loadState();
+    </script>
+</body>
+</html>
